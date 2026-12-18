@@ -752,9 +752,9 @@ class PianoDiscPlaylistCard extends HTMLElement {
               <option value="Shuffle" ${
                 playlist.sort === "Shuffle" ? "selected" : ""
               }>Shuffle</option>
-              <option value="Cycle" ${
-                playlist.sort === "Cycle" ? "selected" : ""
-              }>Cycle</option>
+              <option value="Sequence" ${
+                playlist.sort !== "Shuffle" ? "selected" : ""
+              }>Sequence</option>
             </select>
           </div>
           <div class="field">

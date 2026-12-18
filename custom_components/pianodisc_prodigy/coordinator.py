@@ -386,7 +386,9 @@ class PianoDiscCoordinator(DataUpdateCoordinator[ProdigyData]):
         """Keep mutable device-card metadata aligned with retained MQTT metadata."""
         device_id = self.config_entry.unique_id or self.config_entry.data[CONF_DEVICE_ID]
         registry = dr.async_get(self.hass)
-        device = registry.async_get_device(identifiers={(DOMAIN, device_id)})
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, device_id), self.config_entry.entry_id
+        )
         if device is None:
             return
 

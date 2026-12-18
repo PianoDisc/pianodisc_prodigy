@@ -34,8 +34,8 @@ edit playlists from your own dashboard.
 You need:
 
 - **Home Assistant 2026.8** (or newer)
-- **HACS** — if you don't have it yet, follow the
-  [official HACS download guide](https://www.hacs.xyz/docs/use/download/download/)
+- The **Marketplace**, which is built into Home Assistant 2026.11 and newer. On older
+  versions, install [HACS](https://www.hacs.xyz/docs/use/download/download/) instead
 - Your **Prodigy II powered on** and connected to the same network as Home Assistant
 - PianoDisc **audio engine firmware 0.5.0** (or newer) and **MIDI engine firmware 1.4.0**
   (or newer). These are beta releases — see
@@ -117,14 +117,29 @@ You need a computer that can write to a microSD card.
 - If you used the card that holds your songs, you can delete `sd5-midi-update.bin` from it
   now.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-[![Open your Home Assistant instance and open this repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PianoDisc&repository=pianodisc_prodigy&category=integration)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=PianoDisc&repository=pianodisc_prodigy&category=integration)
 
-Click the badge above, then **Download**. Restart Home Assistant when HACS asks you to.
+The badge opens the Marketplace on Home Assistant 2026.11 and newer, and HACS on older
+versions. You can also follow the steps for your version.
+
+**Home Assistant 2026.11 or newer**
+
+The Marketplace is built in, so there is nothing to set up first. Adding a repository from
+a link needs a free GitHub account.
+
+1. Go to **Settings → Marketplace**. The first time, read the notice and accept it.
+2. Select **Add from link** in the top-right corner.
+3. Paste `https://github.com/PianoDisc/pianodisc_prodigy` and select **Add**. If you're
+   asked to connect GitHub, follow the steps on the screen.
+4. Open **PianoDisc Prodigy II** in the list and select **Install**.
+5. The setup page opens when the installation finishes. If Home Assistant asks for a
+   restart instead, restart it first.
 
 <details>
-<summary>Adding the repository by hand instead</summary>
+<summary>Home Assistant 2026.8 to 2026.10, using HACS</summary>
 
 1. Open **HACS** from the Home Assistant sidebar.
 2. Open the three-dot menu in the top-right corner and select **Custom repositories**.
@@ -133,7 +148,11 @@ Click the badge above, then **Download**. Restart Home Assistant when HACS asks 
 5. Search HACS for **PianoDisc Prodigy II**, open it, and click **Download**.
 6. Restart Home Assistant.
 
+When you later update to Home Assistant 2026.11 or newer, HACS becomes the Marketplace by
+itself and this integration stays installed.
+
 </details>
+<!-- ha-marketplace:exclude-end -->
 
 ## Connect your piano
 
@@ -201,10 +220,10 @@ automation can set it before it starts a song. While a song is playing, flipping
 changes what happens when that song ends. Changing repeat to `all` or `one` during a
 song also turns it off for that song.
 
-Home Assistant's media controls never show a Stop button for the piano: a player that can
-pause gets Pause in that spot, in the media player dialog and on every media card. The
-player still stops from automations and scripts (`media_player.media_stop`). To stop from
-a dashboard, add the **Stop** button entity next to the media player.
+To stop from a dashboard, add the **Stop** button entity next to the media player. Home
+Assistant 2026.12 and newer also show a Stop button in the media player dialog; older
+versions show only Pause there. Automations and scripts can use
+`media_player.media_stop`.
 
 For playlist editing, add the built-in **PianoDisc Playlists** custom card to any dashboard.
 When you have more than one piano, set `entity` to the media player for the piano this card
@@ -248,8 +267,9 @@ data:
   restore_volume_after: true
 ```
 
-`volume` and `restore_volume_after` are optional. By default, the piano stops after the
-requested song. Set `continue_after: true` to continue through the SD-card library after
+`volume` and `restore_volume_after` are optional. The piano stops after the requested song
+while **Single play** is on, which is the default. Set `continue_after: true` to continue
+through the SD-card library after
 that song. With `restore_volume_after: true` the
 piano returns to its previous volume once the song has finished, which is useful when one
 automation plays quietly and you don't want that to become the new normal. If you change
@@ -412,7 +432,8 @@ diagnostics.
 
 ## Manual installation
 
-HACS is the supported way to install. To install by hand for development, copy
+The Marketplace (or HACS) is the supported way to install. To install by hand for
+development, copy
 `custom_components/pianodisc_prodigy` into your Home Assistant configuration directory:
 
 ```bash
@@ -426,8 +447,8 @@ Then restart Home Assistant.
 Go to **Settings → Devices & services → PianoDisc Prodigy II**, open the three-dot menu on
 the integration entry, and select **Delete**. This removes the device and its entities.
 
-To remove the files as well, open HACS, find **PianoDisc Prodigy II**, and choose
-**Remove**.
+To remove the files as well, open **PianoDisc Prodigy II** in **Settings → Marketplace** and
+choose **Uninstall** from the three-dot menu. In HACS, choose **Remove**.
 
 Nothing is changed on the piano itself — its SD card, playlists and settings are left
 exactly as they are.

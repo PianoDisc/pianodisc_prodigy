@@ -31,10 +31,8 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 
 from .const import (
     CONF_DEVICE_ID,
-    CONF_HIDE_POWER_SWITCH,
     CONF_NETWORK_MAC,
     CONF_POWER_SWITCH,
-    DEFAULT_HIDE_POWER_SWITCH,
     DATA_COORDINATORS,
     DOMAIN,
     LOGGER,
@@ -47,7 +45,11 @@ from .coordinator import (
     PianoDiscCoordinator,
     _format_device_sw_version,
 )
-from .power_outlet import async_release_outlet, async_take_over_outlet
+from .power_outlet import (
+    async_release_outlet,
+    async_take_over_outlet,
+    hidden_outlet,
+)
 from .transports import Transport
 from .transports.http import HttpTransport
 from .transports.mqtt import MqttTransport
@@ -70,7 +72,7 @@ SERVICE_GET_DEBUG_INFO = "get_debug_info"
 
 # Home Assistant's macOS Companion app keeps ES modules by URL. Bump this whenever either
 # Lovelace card changes so it cannot revive an old custom-element definition.
-_CARD_RESOURCE_REVISION = "5"
+_CARD_RESOURCE_REVISION = "6"
 
 
 def _card_module_urls() -> tuple[str, str]:
@@ -147,11 +149,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PianoDiscConfigEntry) ->
     hass.data.setdefault(DOMAIN, {}).setdefault(DATA_COORDINATORS, {})[
         entry.entry_id
     ] = coordinator
-    # An options change (linking/unlinking the power outlet) reloads the entry so the
-    # coordinator re-reads it and the media_player recomputes its supported features.
-    entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    if (outlet := _hidden_outlet(entry)) is not None:
+    if (outlet := hidden_outlet(entry.options)) is not None:
         async_take_over_outlet(hass, entry, outlet)
 
     # Do not probe the SD card until the piano reports that MIDI and its own initial
@@ -303,7 +302,9 @@ def _async_sync_msc_registry(
     device_registry = dr.async_get(hass)
     show_control_id = f"{device_id}_show_control"
     if coordinator.msc_channel_count == 0:
-        device = device_registry.async_get_device(identifiers={(DOMAIN, show_control_id)})
+        device = device_registry.async_get_device_by_identifier(
+            (DOMAIN, show_control_id), entry.entry_id
+        )
         if device is not None:
             device_registry.async_remove_device(device.id)
         return
@@ -336,27 +337,6 @@ def _async_sync_msc_registry(
         manufacturer=MANUFACTURER,
         name=f"{piano.name or entry.title} Show Control",
     )
-
-
-def _hidden_outlet(entry: PianoDiscConfigEntry) -> str | None:
-    """The linked outlet entity_id when the options ask for it to be hidden."""
-    outlet = entry.options.get(CONF_POWER_SWITCH) or None
-    if outlet is None:
-        return None
-    if not entry.options.get(CONF_HIDE_POWER_SWITCH, DEFAULT_HIDE_POWER_SWITCH):
-        return None
-    return outlet
-
-
-async def _async_reload_entry(hass: HomeAssistant, entry: PianoDiscConfigEntry) -> None:
-    """Reload the entry when its options change (e.g. the linked power outlet)."""
-    # The coordinator still holds the outlet the previous options named. Give it
-    # back before the new options take effect, unless it stays hidden.
-    coordinator = getattr(entry, "runtime_data", None)
-    previous = getattr(coordinator, "power_switch", None)
-    if previous is not None and previous != _hidden_outlet(entry):
-        async_release_outlet(hass, entry, previous)
-    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: PianoDiscConfigEntry) -> None:

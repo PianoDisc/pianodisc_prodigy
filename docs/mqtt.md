@@ -9,7 +9,8 @@ what it adds.
 |---|---|---|
 | Playback state | Updated every 30 seconds | Updates the moment it changes |
 | Finding the piano | You enter its IP address | Discovered automatically |
-| **Busy** sensor | Unavailable | Works |
+| **Busy** sensor | Unknown | Works |
+| Show control | Not available | Works |
 | Everything else | Works | Works |
 
 Speed is the difference you'll actually notice. Without MQTT, Home Assistant asks the
@@ -21,7 +22,7 @@ react to the piano.
 ## What you need first
 
 An MQTT broker that Home Assistant is connected to. If you don't have one, the usual
-choice is the Mosquitto broker add-on — follow the
+choice is the Mosquitto broker app (called an add-on in older versions) — follow the
 [official Home Assistant MQTT guide](https://www.home-assistant.io/integrations/mqtt/) to
 install it and add the MQTT integration.
 
@@ -32,9 +33,9 @@ Come back here once **Settings → Devices & services** shows an **MQTT** entry.
 The piano signs in to your broker with its own username and password. Home Assistant
 manages its own credentials separately, so the piano needs a login of its own.
 
-If you're using the Mosquitto broker add-on:
+If you're using the Mosquitto broker app:
 
-1. Go to **Settings → Add-ons → Mosquitto broker → Configuration**.
+1. Go to **Settings → Apps → Mosquitto broker → Configuration**.
 2. Find the **Logins** option and add a username and password. If the page is showing
    YAML rather than form fields, that's:
 
@@ -44,7 +45,7 @@ If you're using the Mosquitto broker add-on:
        password: choose-a-strong-password
    ```
 
-3. Save, then restart the add-on.
+3. Save, then restart the app.
 
 Any username works — `pianodisc_mqtt` is just a clear one. Don't use `homeassistant` or
 `addons`, which Home Assistant reserves for itself.
@@ -84,7 +85,7 @@ discovered** card appears. Click **Configure**.
 
 **If you already added it by IP address,** nothing new appears — the integration picks up
 MQTT on its own. To confirm it worked, start a song and watch the **Busy** sensor:
-it should turn on as the piano begins playing, instead of staying unavailable.
+it should turn on as the piano begins playing, instead of staying unknown.
 
 ## Add the IP address too, if you set it up by discovery
 

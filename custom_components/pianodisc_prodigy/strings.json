@@ -67,7 +67,7 @@
         },
         "restore_volume_after": {
           "name": "Restore volume after",
-          "description": "Restore the previous volume once the song has been started."
+          "description": "Return to the previous volume when the song ends. Needs a volume."
         },
         "continue_after": {
           "name": "Continue after",

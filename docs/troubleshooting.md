@@ -12,8 +12,8 @@ removed automatically.
 
 ## The integration doesn't appear after installing
 
-Restart Home Assistant. HACS downloads the files, but Home Assistant only loads new
-integrations at startup.
+Restart Home Assistant. The Marketplace can usually load a new integration right away, but
+HACS always needs a restart, and so does every update.
 
 If it's still missing, clear your browser cache, then confirm the files landed in
 `/config/custom_components/pianodisc_prodigy`.
@@ -109,18 +109,20 @@ controls, or auto-play instead.
 - Folders work, but deeply nested ones are unreliable — the root of the card is safest.
 - Check `index.txt` on the card. The piano regenerates it on every scan, and it lists every
   song it recognised, so anything missing from that file was never detected.
-- If the count is stuck at zero, check the **Status** sensor. `NO_SD` means the piano
-  isn't seeing the card at all.
+- Home Assistant reads up to 500 songs. Any beyond that don't appear in its library.
+- If the count is stuck at zero, check the **Status** sensor. **No SD card** (`no_sd`) means the
+  piano isn't seeing the card at all.
 
 See [SD card, MIDI files and playlists](sd-card.md).
 
 ## A song plays, but the wrong one
 
-Songs picked from the media browser are saved by their **position** in the library, so
-adding or removing songs on the card shifts what a saved reference points at.
+`play_song` plays an exact name match first, and otherwise the first song that contains the
+text you gave it. Use the song's full name, as it appears in the media browser.
 
-Change the automation to use the `play_song` action with the song's name — see
-[automation examples](automations.md).
+If a saved **playlist** is the wrong one, it was probably saved from the media browser, which
+remembers a playlist by its position in the list. Choose it by name with the **Playlist**
+control instead — see [automation examples](automations.md).
 
 ## Song names look wrong
 
@@ -132,7 +134,7 @@ fixes it; press **Refresh library** afterwards.
 ## The playlist control is unavailable
 
 It has no playlists to offer. Either the piano is offline, or no playlists exist yet.
-Create one with the **Piano Playlist** card on a dashboard (see [SD card, MIDI files and playlists](sd-card.md)).
+Create one with the **PianoDisc Playlists** card on a dashboard (see [SD card, MIDI files and playlists](sd-card.md)).
 
 ## Playback state looks stale
 
@@ -143,9 +145,9 @@ immediate.
 ## The piano won't turn on from Home Assistant
 
 Power control requires a [linked outlet](../README.md#link-a-power-outlet). If Home
-Assistant switches the outlet on but the piano never comes online, a repair notice
-appears. Check that the linked switch really powers this piano, and that the piano
-reconnects to your network after a power cycle.
+Assistant switches the outlet on but the piano never comes online, check that the
+linked switch really powers this piano, and that the piano reconnects to your network after
+a power cycle.
 
 ## Reading the logs
 

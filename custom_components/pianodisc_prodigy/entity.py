@@ -61,15 +61,16 @@ class PianoDiscEntity(CoordinatorEntity[PianoDiscCoordinator]):
         return super().available and self.coordinator.data.available
 
 
-def _piano_device_id(coordinator: PianoDiscCoordinator, device_id: str) -> str | None:
-    """Registry id of the piano device, the parent of the sub-devices below.
+def _parent_link(coordinator: PianoDiscCoordinator, device_id: str) -> dict[str, str]:
+    """DeviceInfo fields linking a sub-device below to the piano device.
 
     The piano device is created before the platforms load, so it is normally found.
+    The link is left out, rather than set to None, when it is not.
     """
-    device = dr.async_get(coordinator.hass).async_get_device(
-        identifiers={(DOMAIN, device_id)}
+    device = dr.async_get(coordinator.hass).async_get_device_by_identifier(
+        (DOMAIN, device_id), coordinator.config_entry.entry_id
     )
-    return device.id if device is not None else None
+    return {"via_device_id": device.id} if device is not None else {}
 
 
 class PianoDiscShowControlEntity(PianoDiscEntity):
@@ -84,9 +85,8 @@ class PianoDiscShowControlEntity(PianoDiscEntity):
             identifiers={(DOMAIN, f"{device_id}_show_control")},
             manufacturer=MANUFACTURER,
             name=f"{piano_name} Show Control",
+            **_parent_link(coordinator, device_id),
         )
-        if (parent := _piano_device_id(coordinator, device_id)) is not None:
-            self._attr_device_info["via_device_id"] = parent
 
 
 class PianoDiscAutoPlayEntity(PianoDiscEntity):
@@ -105,6 +105,5 @@ class PianoDiscAutoPlayEntity(PianoDiscEntity):
             identifiers={(DOMAIN, f"{device_id}_autoplay")},
             manufacturer=MANUFACTURER,
             name=f"{piano_name} AutoPlay",
+            **_parent_link(coordinator, device_id),
         )
-        if (parent := _piano_device_id(coordinator, device_id)) is not None:
-            self._attr_device_info["via_device_id"] = parent

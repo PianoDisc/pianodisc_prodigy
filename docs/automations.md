@@ -36,9 +36,12 @@ data:
 
 ### Why not use the media browser?
 
-Picking a song from the media browser saves its **position** in the library, not its name.
-Add or remove a song on the card and that position may point somewhere else. For anything
-you're saving — a dashboard button, an automation, a script — name the song.
+Picking a song from the media browser saves the **file** it came from, so it stops working
+if you rename or move that file on the SD card. A playlist picked there is saved by its
+**position** in the list, so adding or removing playlists can make it point at another one.
+
+For anything you're saving — a dashboard button, an automation, a script — name the song
+with `play_song`, and choose playlists with the **Playlist** control.
 
 ## Get debug JSON
 
@@ -204,8 +207,9 @@ the README is built on it.
 
 ## Wait until the piano is ready before playing
 
-A piano that's been powered off isn't ready the moment it appears on the network. If your
-automation switches it on first, wait for it:
+A piano that's been powered off isn't ready the moment it appears on the network, and Home
+Assistant reads its song library before accepting commands. If your automation switches the
+piano on first, wait until the library is ready:
 
 ```yaml
 alias: Evening piano
@@ -216,11 +220,8 @@ actions:
   - action: media_player.turn_on
     target:
       entity_id: media_player.piano
-  - wait_for_trigger:
-      - trigger: state
-        entity_id: sensor.piano_status
-        to: "READY"
-    timeout: "00:02:00"
+  - wait_template: "{{ is_state_attr('sensor.piano_status', 'library_status', 'Ready') }}"
+    timeout: "00:03:00"
     continue_on_timeout: false
   - action: pianodisc_prodigy.play_song
     target:

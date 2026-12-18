@@ -10,17 +10,32 @@ which already turns the outlet on and off. It mirrors what Home Assistant's
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.homeassistant import exposed_entities
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_DEVICE_ID, DOMAIN, LOGGER
+from .const import (
+    CONF_DEVICE_ID,
+    CONF_HIDE_POWER_SWITCH,
+    CONF_POWER_SWITCH,
+    DEFAULT_HIDE_POWER_SWITCH,
+    DOMAIN,
+    LOGGER,
+)
 
 if TYPE_CHECKING:
     from .coordinator import PianoDiscConfigEntry
+
+
+def hidden_outlet(options: Mapping[str, Any]) -> str | None:
+    """The linked outlet entity_id when these options ask for it to be hidden."""
+    if not options.get(CONF_HIDE_POWER_SWITCH, DEFAULT_HIDE_POWER_SWITCH):
+        return None
+    return options.get(CONF_POWER_SWITCH) or None
 
 
 def _media_player_entity_id(hass: HomeAssistant, entry: PianoDiscConfigEntry) -> str | None:

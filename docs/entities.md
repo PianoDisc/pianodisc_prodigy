@@ -33,19 +33,20 @@ Power on/off appears only when you've [linked a power outlet](../README.md#link-
 | Off | Powered down through a linked outlet |
 | Unavailable | Powered off, unreachable, or still starting up |
 
-While the piano is starting up, the now-playing line reads **Getting ready…**. Between
-songs, or just after you start one, it can briefly read **Loading…** until the piano
-reports the new title.
+While the piano is starting up, the now-playing line reads **Preparing piano…**, then
+**Syncing library…** while Home Assistant reads the SD card. Between songs, or just after
+you start one, it can briefly read **Loading…** until the piano reports the new title.
 
 ### Browsing the library
 
 The media browser shows **All songs** and **Playlists**, both read from the piano's SD
 card. Selecting a song plays it immediately.
 
-> Songs chosen this way are referenced by their position in the library. If you later add
-> or remove songs on the SD card, a saved reference may play a different song. For
-> anything you're keeping — a dashboard button, an automation — use the `play_song` action
-> and name the song instead. See [automation examples](automations.md).
+> A song chosen this way is saved by its file on the SD card, and a playlist by its
+> position in the list. Renaming a file, or adding and removing playlists, can break a
+> saved reference. For anything you're keeping — a dashboard button, an automation — use
+> the `play_song` action and name the song instead. See
+> [automation examples](automations.md).
 
 ### Attributes
 
@@ -57,7 +58,7 @@ position within the current list and how many songs it holds.
 Lists the playlists on the SD card. Choosing one starts it playing right away.
 
 Unavailable when the piano hasn't reported any playlists — either because it's offline, or
-because there are none yet. Create playlists with the **Piano Playlist** card on a dashboard;
+because there are none yet. Create playlists with the **PianoDisc Playlists** card on a dashboard;
 see [SD card, MIDI files and playlists](sd-card.md).
 
 ## Busy (binary sensor)
@@ -157,11 +158,16 @@ as it goes.
 Whether the piano has finished its startup work and is safe to play.
 
 A player piano isn't ready the instant it appears on the network — it prepares its MIDI
-and playback systems first. Waiting for this to read `READY` before triggering playback is
+and playback systems first. Waiting for this to become `ready` before triggering playback is
 the reliable way to automate a piano that gets powered on and off.
 
-Common values are `READY` (safe to play), `WARMING_UP` (still starting), `OFFLINE`, and
-`NO_SD` (no SD card detected).
+| Shown as | Value in automations | Meaning |
+|---|---|---|
+| Ready | `ready` | Safe to play |
+| Warming up | `warming_up` | Still starting |
+| Offline | `offline` | Powered off or unreachable |
+| No SD card | `no_sd` | No SD card detected |
+| Fault | `fault` | The SD card could not be read |
 
 *Diagnostic entity — hidden from dashboards by default.*
 
@@ -190,10 +196,10 @@ SSID, and Bluetooth name. These are otherwise read once when the piano comes onl
 
 ## Stop (button)
 
-Stops the current SD-card MIDI playback. Home Assistant's media controls never show Stop
-for a player that can pause (the dialog and media cards show Pause instead), so this
-button is the way to stop from a dashboard. Automations and scripts can use either this
-button or `media_player.media_stop`.
+Stops the current SD-card MIDI playback. Use it to stop from a dashboard. Home Assistant
+2026.12 and newer also show Stop in the media player dialog; older versions show only
+Pause there. Automations and scripts can use either this button or
+`media_player.media_stop`.
 
 ## Reboot (button)
 
@@ -233,7 +239,7 @@ Plays a song by name and stops after that song by default.
 |---|---|---|
 | `song` | Yes | Name of the song. Matched against the library — an exact match wins, otherwise the first song containing this text |
 | `volume` | No | Volume 0–100 to set before playing |
-| `restore_volume_after` | No | Return to the previous volume once the song starts. Default `false` |
+| `restore_volume_after` | No | Return to the previous volume when the song ends. Needs `volume`. Default `false` |
 | `continue_after` | No | Keep playing the SD-card library after this song instead of stopping. Default `false` |
 
 Raises an error if no song matches, so a failing automation is visible in the logs rather
@@ -252,10 +258,13 @@ These work as usual: `media_play`, `media_pause`, `media_stop`, `media_next_trac
 `media_previous_track`, `volume_set`, `volume_up`, `volume_down`, `volume_mute`,
 `shuffle_set`, `play_media` and `browse_media`.
 
+`repeat_set` works while the piano is playing from **All songs**. A playlist uses its own
+repeat setting instead.
+
 `turn_on` and `turn_off` work only when you've
 [linked a power outlet](../README.md#link-a-power-outlet).
 
-These are **not** supported, because the piano has no equivalent: `repeat_set`,
+These are **not** supported, because the piano has no equivalent:
 `select_source`, `media_seek`, `clear_playlist`, and the `join` / `unjoin` grouping
 actions.
 

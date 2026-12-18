@@ -1,7 +1,25 @@
 # Changelog
 
-## Unreleased (0.2.1)
+## Unreleased (0.2.2)
 
+- The playlist card's **Sort** menu offers **Sequence** and **Shuffle**. A playlist that plays
+  in order no longer shows as Shuffle.
+- Changing the options reloads the integration once instead of twice, and three warnings about
+  outdated calls no longer appear in the log on Home Assistant 2026.12.
+- With MQTT, the integration no longer restarts itself the first time it hears from a piano
+  that was added by hand.
+- The install steps cover the Marketplace built into Home Assistant 2026.11 and newer.
+- Corrects the documentation: the "wait until the piano is ready" example never ran, and the
+  notes on saved songs, repeat, play order and the Stop button were out of date.
+
+## v0.2.1 - 2026-10-08
+
+- **Voice control of piano power.** The linked power outlet's own entity is hidden by default
+  and its voice-assistant exposure moves to the piano's media player, so "turn on the piano"
+  works even when the outlet shares the piano's name. The new option **Hide the outlet's own
+  entity** turns this off.
+- Fixes the deprecated `via_device` warning on the Show Control and AutoPlay devices.
+- The minimum Home Assistant version is now 2026.8.
 - Released under the Apache License 2.0 (see `LICENSE`).
 - The integration is set up from the UI only, and Home Assistant now says so: a
   `pianodisc_prodigy:` entry in `configuration.yaml` is reported as unsupported.

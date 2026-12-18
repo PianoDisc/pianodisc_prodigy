@@ -67,21 +67,23 @@ order, and **Example List**, a demo you can edit or delete.
 
 ### Editing them from Home Assistant
 
-Add the **Piano Playlist** card to a dashboard (edit the dashboard, **Add card**, search
+Add the **PianoDisc Playlists** card to a dashboard (edit the dashboard, **Add card**, search
 for "PianoDisc"). This is the easiest way to work with playlists — the piano has no built-in playlist editor, and editing the file on the
 card by hand is easy to get wrong.
 
-<!-- SCREENSHOT: the Piano Playlist card with a playlist open -->
+<!-- SCREENSHOT: the PianoDisc Playlists card with a playlist open -->
 
 Each playlist has:
 
 - **Name** — how you'll refer to it in Home Assistant, in the **Playlist** control, and by
   voice
-- **Order** — *Sequence* plays in order, *Shuffle* plays at random
-- **Repeat** — how many times to repeat; `0` repeats forever
-- **Songs** — which songs are included
+- **Sort** — *Sequence* plays in order, *Shuffle* plays at random
+- **Repeat** — how many times to play the whole list; `1` plays it once, `0` repeats forever
+- **Include** — the songs to play; leave it empty for every song on the card
+- **Exclude** — songs to skip
 
-> Save writes the complete set of playlists back to the piano, replacing what was there.
+> Saving needs a Home Assistant administrator account. Save writes the complete set of
+> playlists back to the piano, replacing what was there.
 > Make your changes and save once, rather than saving part-way through.
 
 ### Playing a playlist

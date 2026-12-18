@@ -24,7 +24,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_NAME
 from homeassistant.core import callback
@@ -50,6 +50,7 @@ from .const import (
     MQTT_PAYLOAD_OFFLINE,
     MQTT_TOPIC_ROOT,
 )
+from .power_outlet import async_release_outlet, hidden_outlet
 from .transports.http import HttpTransport
 
 _USER_SCHEMA = vol.Schema(
@@ -228,12 +229,15 @@ class PianoDiscConfigFlow(ConfigFlow, domain=DOMAIN):
         return device_id, _default_name(device_id)
 
 
-class PianoDiscOptionsFlow(OptionsFlow):
+class PianoDiscOptionsFlow(OptionsFlowWithReload):
     """Configure a dedicated power outlet and MIDI Show Control channels.
 
     The selected entity becomes the piano's power authority: TURN_ON energizes it and
     waits for the piano to come online, TURN_OFF gracefully stops then de-energizes it,
     and its on/off state shows on the media_player. Empty disables power control.
+
+    Home Assistant reloads the entry when the options change, so the coordinator
+    re-reads them and the media_player recomputes its supported features.
     """
 
     async def async_step_init(
@@ -250,9 +254,12 @@ class PianoDiscOptionsFlow(OptionsFlow):
                 data[CONF_HIDE_POWER_SWITCH] = bool(
                     user_input.get(CONF_HIDE_POWER_SWITCH, DEFAULT_HIDE_POWER_SWITCH)
                 )
-            return self.async_create_entry(
-                title="", data=data
-            )
+            # Give back an outlet the new options no longer hide. Setup takes over the
+            # new one, if any, when the entry reloads.
+            previous = hidden_outlet(self.config_entry.options)
+            if previous is not None and previous != hidden_outlet(data):
+                async_release_outlet(self.hass, self.config_entry, previous)
+            return self.async_create_entry(title="", data=data)
 
         current = self.config_entry.options.get(CONF_POWER_SWITCH)
         current_hide = bool(
