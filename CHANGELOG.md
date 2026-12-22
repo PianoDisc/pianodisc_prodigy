@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.2.2)
+## v0.2.2 - 2026-12-22
 
 - The playlist card's **Sort** menu offers **Sequence** and **Shuffle**. A playlist that plays
   in order no longer shows as Shuffle.
